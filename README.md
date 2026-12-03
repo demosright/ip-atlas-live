@@ -21,7 +21,7 @@
 | API Key | 仅从本地环境变量读取 | 不支持、不收集 |
 | 托管 | 本机或 VPS | GitHub Pages，纯静态，无应用服务器 |
 
-公共版入口是 `docs/index.html`，所有资源使用相对路径，可直接部署到项目 Pages。仓库包含 `.github/workflows/pages.yml`，推送到 `main` 后通过 GitHub Actions 发布 `docs/`。
+公共版入口是 `docs/index.html`，所有资源使用相对路径，可直接部署到项目 Pages。仓库使用 GitHub Pages 原生的 `main` 分支 + `docs/` 目录部署，推送到 `main` 后自动更新，无需 Actions 或额外 `workflow` 权限。
 
 ## 本地完整版启动
 
