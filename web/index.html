@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f2f">
+  <meta name="description" content="本地实时检测本机出口 IP、公开信誉，以及 ChatGPT、Claude、Gemini、Grok 的地区、网页、API 和专属出口状态。">
+  <title>IP Atlas Live · 本机 AI 网络安全状态</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/diagnostics.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a href="#monitor" class="skip">跳至实时状态</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="#monitor" aria-label="IP Atlas Live 首页"><img src="/favicon.svg" width="34" height="34" alt=""><span>IP Atlas <em>Live</em></span></a>
+      <nav aria-label="主导航">
+        <a href="#monitor" class="nav-current">实时状态</a><a href="#platforms">AI 服务</a><a href="#lookup">IP 档案</a><a href="#routes">三网线路</a>
+      </nav>
+      <span class="service" id="service"><i></i><span>连接中</span></span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="monitor level-unknown" id="monitor" aria-labelledby="overall-title">
+      <div class="monitor-top">
+        <div class="monitor-heading">
+          <span class="eyebrow"><i></i> LOCAL NETWORK MONITOR</span>
+          <div class="overall-line"><span class="overall-icon" id="overall-icon">···</span><h1 id="overall-title">正在检测本机出口</h1><span class="chip unknown" id="overall-badge">检测中</span></div>
+          <p id="overall-summary">正在核对公网 IP、公开信誉与四个 AI 服务的官方端点，通常需要 10–40 秒。</p>
+          <a class="primary-action" id="primary-action" href="#guidance" hidden>查看处理步骤 ↓</a>
+        </div>
+        <div class="monitor-actions">
+          <button class="primary" id="live-refresh" type="button"><svg class="icon" aria-hidden="true"><use href="/icons.svg#pulse"/></svg><span>立即检测</span></button>
+          <label class="auto-control">自动检测
+            <select id="auto-interval" aria-label="自动检测间隔"><option value="0">关闭</option><option value="1">每 1 分钟</option><option value="5" selected>每 5 分钟</option><option value="15">每 15 分钟</option><option value="30">每 30 分钟</option></select>
+          </label>
+          <span id="next-refresh" class="next-refresh">首次检测中</span>
+        </div>
+      </div>
+      <div class="live-metrics">
+        <div><span>本机通用出口 IP</span><strong class="mono" id="live-ip">识别中…</strong><small id="live-family">由检测服务实际观测</small></div>
+        <div><span>出口位置</span><strong id="live-location">—</strong><small id="live-timezone">GeoIP 参考位置</small></div>
+        <div><span>运营商 / ASN</span><strong id="live-org">—</strong><small id="live-proxy">正在读取代理环境</small></div>
+        <div><span>最近检测</span><strong id="live-updated">—</strong><small id="live-source">数据不会被写入服务器日志</small></div>
+      </div>
+      <p class="monitor-progress" id="live-progress" role="status">正在发起实时检测…</p>
+      <div class="exit-change" id="exit-change" role="status" hidden></div>
+      <p class="monitor-disclaimer">技术连通 ≠ 使用资格 ≠ 防封保证。本工具不会操作你的账号，也不能预测平台内部风控。</p>
+    </section>
+
+    <section class="panel diagnostics live-platforms" id="platforms" aria-labelledby="ai-title">
+      <div class="diagnostic-head"><div><span class="section-tag">实时服务状态</span><h2 id="ai-title"><svg class="icon"><use href="/icons.svg#globe"/></svg>ChatGPT / Claude / Gemini / Grok</h2>
+        <p id="ai-short">从这台电脑访问官方端点；ChatGPT、Claude 与 Grok 还会比对其 Cloudflare 专属出口和通用出口。</p></div>
+        <div class="diagnostic-actions"><button type="button" class="secondary" id="ai-refresh">重新检测服务</button><button type="button" class="secondary" id="ai-browser">测当前浏览器连通</button></div></div>
+      <div class="evidence-grid" id="guidance">
+        <div class="findings-column"><div class="guidance-heading"><h3>发现了什么</h3><span id="notice-count">等待检测</span></div><p class="guidance-intro">每条都可跳转到原始证据；“官网复核”与“环境提示”不等于封禁。</p><div id="live-factors"><p class="fine">等待检测证据。</p></div></div>
+        <div class="actions-column"><div class="guidance-heading"><h3>现在怎么处理</h3><span>按优先级排列</span></div><p class="guidance-intro">先处理“需处理”项目；自动化 401 / 403 以你的正常浏览器实测为准。</p><ol id="live-recommendations"><li>等待首次检测完成。</li></ol></div>
+      </div>
+      <div class="ai-grid" id="ai-cards" aria-live="polite"></div><p class="diag-note" id="ai-progress" role="status"></p>
+      <details class="history-details"><summary>最近检测记录（仅保存在此浏览器）<svg class="icon small"><use href="/icons.svg#down"/></svg></summary><div id="live-history"></div><button type="button" class="text-button" id="clear-history">清除本机历史</button></details>
+      <p class="diag-note">匿名 API 的 HTTP 401 / 400 只证明端点可达并要求鉴权，不代表账号可用。官网自动化检测通过或被拒绝都不等于你的浏览器结果，请以正常浏览器最终核实。<a id="vps-ai-help" href="#route-extra">需要验证异地 VPS？载入采集报告</a>。</p>
+    </section>
+
+    <section class="hero" id="lookup" aria-labelledby="page-title">
+      <div class="hero-text">
+        <span class="section-tag">IP 质量档案</span>
+        <h2 id="page-title">出口信誉与地址身份</h2>
+        <p>实时检测会显示本机出口；也可在这里查询另一个 IPv4 / IPv6 地址。</p>
+        <form id="lookup-form" autocomplete="off">
+          <label class="sr-only" for="ip">IPv4 或 IPv6 地址</label>
+          <div class="input-shell">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#search"/></svg>
+            <input id="ip" name="ip" type="text" required maxlength="64" spellcheck="false" autocapitalize="none" placeholder="输入其他公网 IP，例如 1.1.1.1">
+            <button class="primary" type="submit">检测指定 IP<svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+          </div>
+        </form>
+        <div class="hero-tools"><button id="my-ip" type="button"><svg class="icon" aria-hidden="true"><use href="/icons.svg#locate"/></svg>返回本机实时检测</button><span class="tool-divider"></span><span id="lookup-mode">等待本机检测</span></div>
+        <p id="lookup-message" class="hero-message" role="status" hidden></p>
+      </div>
+      <figure class="map-figure" aria-label="IP 数据库参考位置"><div class="map-window"><img src="/world.png" alt="" width="920" height="376"><canvas id="locator" width="920" height="376" aria-hidden="true"></canvas></div><figcaption><span class="map-dot"></span><span id="map-caption">等待定位数据</span></figcaption></figure>
+    </section>
+
+    <section id="report-section" aria-labelledby="report-heading">
+      <div class="section-head"><div><h2 id="report-heading">IP 检测证据</h2><p id="report-meta" aria-live="polite">等待本机出口识别…</p></div>
+        <details class="export" id="export"><summary aria-label="导出报告"><svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg>导出报告<svg class="icon small" aria-hidden="true"><use href="/icons.svg#down"/></svg></summary><div class="menu"><button id="download" type="button" disabled>下载 JSON</button><button id="print" type="button" disabled>打印 / 保存 PDF</button></div></details>
+      </div>
+      <div class="notice" id="report-notice" role="status" hidden></div>
+      <div id="report-body" aria-busy="true" hidden>
+        <div class="summary-grid">
+          <article class="summary-card"><div class="card-kicker"><span class="icon-box mint"><svg class="icon"><use href="/icons.svg#globe"/></svg></span><h3>地址身份</h3></div><div class="summary-line"><strong class="summary-ip mono" id="identity">—</strong><span class="chip family" id="ip-family">—</span></div><p class="summary-note" id="identity-note">等待网络归属</p></article>
+          <article class="summary-card"><div class="card-kicker"><span class="icon-box blue"><svg class="icon"><use href="/icons.svg#shield"/></svg></span><h3>信誉与纯净度</h3></div><div class="grade-line"><span class="grade-dot" id="grade-dot"></span><strong id="grade">读取中</strong></div><p class="summary-note" id="grade-note">核对公开滥用记录</p></article>
+          <article class="summary-card"><div class="card-kicker"><span class="icon-box sand"><svg class="icon"><use href="/icons.svg#pin"/></svg></span><h3>注册地核对</h3></div><div class="summary-line"><strong id="geo-match">读取中</strong></div><p class="summary-note" id="geo-note">比对 RIR 登记与数据库定位</p></article>
+        </div>
+        <div class="detail-grid">
+          <section class="panel" aria-labelledby="network-heading"><div class="panel-head"><h3 id="network-heading"><svg class="icon"><use href="/icons.svg#network"/></svg>网络档案</h3></div><dl class="key-values" id="network-facts"></dl><details class="inline-details" id="geo-detail"><summary>核对定位来源 <svg class="icon small"><use href="/icons.svg#down"/></svg></summary><div id="geo-rows"></div></details></section>
+          <section class="panel" aria-labelledby="signal-heading"><div class="panel-head"><h3 id="signal-heading"><svg class="icon"><use href="/icons.svg#layers"/></svg>检测证据</h3><div class="segmented" aria-label="查看检测证据"><button type="button" data-group="reputation" aria-pressed="true">信誉</button><button type="button" data-group="network" aria-pressed="false">代理与托管</button></div></div><div id="signals" class="signals" aria-live="polite"></div><a class="inside-link" href="#sources">查看数据源状态 <span aria-hidden="true">↗</span></a></section>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel diagnostics" id="routes" aria-labelledby="route-title">
+      <div class="diagnostic-head"><div><span class="section-tag">高级网络诊断</span><h2 id="route-title"><svg class="icon"><use href="/icons.svg#route"/></svg>三网去程与回程</h2><p>去程从国内运营商探针出发；回程从本机前往北京三网代表节点。</p></div><div class="diagnostic-actions"><button class="secondary" id="run-forward" type="button" disabled>测三网去程</button><button class="secondary" id="run-return" type="button">测三网回程</button></div></div>
+      <div class="route-context"><span><b>去程目标</b> <span id="route-target">等待读取 IP</span></span><span><b>回程起点</b> <span id="return-origin">当前检测机</span></span></div>
+      <p class="diag-note"><b>精品线路识别</b>　展开结果可查电信 CN2、联通 9929、移动 CMIN2 的逐跳证据。完整产品等级仍需运营商资料。</p>
+      <div class="route-table-scroll"><table class="route-table"><thead><tr><th scope="col">运营商</th><th scope="col">去程 · 国内探针 → 目标 IP</th><th scope="col">回程 · 本机 → 国内节点（IPv4）</th></tr></thead><tbody id="route-rows"></tbody></table></div>
+      <div class="route-status"><p id="forward-progress" role="status"></p><p id="return-progress" role="status"></p></div>
+      <p class="diag-note">点击去程会向 Globalping 提交目标 IP 并生成公开测量记录。自动检测不会启动三网路由追踪。</p>
+      <details class="diag-extra" id="route-extra"><summary>本机去程与异地 VPS 报告 <svg class="icon small"><use href="/icons.svg#down"/></svg></summary>
+        <div id="local-route-control" hidden><p>从本地控制台所在电脑追踪当前查询 IP。</p><button class="secondary" id="run-local" type="button" disabled>测本机去程</button><div id="local-route"></div><p id="local-progress" role="status"></p></div>
+        <p>要测另一台 VPS，请在那台机器运行以下命令，再载入生成的文件。文件只在浏览器内解析。</p><code class="collector-command">python server.py --export-vps vps.json --origin-ip 你的VPS公网IP</code>
+        <label class="import-label">载入 VPS 实测报告 <input id="import-return" type="file" accept=".json,application/json"></label><p id="import-status" role="status"></p>
+      </details>
+    </section>
+
+    <section class="panel connection" id="connection" aria-labelledby="connection-heading">
+      <div class="connection-intro"><div><h2 id="connection-heading"><svg class="icon"><use href="/icons.svg#pulse"/></svg>连接质量测量</h2><p>从当前浏览器发送 8 次 HTTP 请求，观察往返耗时与波动。</p></div><div class="probe-controls"><label class="sr-only" for="destination">测量目的地</label><select id="destination"><option value="site">当前检测站</option><option value="cloudflare">Cloudflare 测速节点</option></select><button class="secondary" type="button" id="probe"><svg class="icon small"><use href="/icons.svg#play"/></svg><span>开始测量</span></button></div></div>
+      <p id="probe-path" class="path-label"></p><div class="measurements"><div><span>中位耗时</span><strong id="latency">—</strong><small>ms</small></div><div><span>相邻耗时波动</span><strong id="jitter">—</strong><small>ms</small></div><div><span>请求成功</span><strong id="success">—</strong><small>/ 8</small></div><div class="plot-box"><span id="plot-label">采样记录</span><div id="plot" class="plot" aria-label="采样记录"></div></div></div><p id="probe-status" class="fine" role="status">等待测量</p>
+    </section>
+
+    <section id="methods" aria-labelledby="methods-heading"><div class="section-head methods-head"><div><h2 id="methods-heading">来源与检测说明</h2></div></div><div class="panel methods-panel">
+      <details id="sources"><summary><span><svg class="icon"><use href="/icons.svg#database"/></svg>本次查询的数据源</span><span class="details-right"><span id="coverage-source">等待查询</span><svg class="icon small"><use href="/icons.svg#down"/></svg></span></summary><div id="source-rows"></div></details>
+      <details><summary><span><svg class="icon"><use href="/icons.svg#shield"/></svg>如何理解“安全状态”</span><svg class="icon small"><use href="/icons.svg#down"/></svg></summary><div class="method-copy"><p><b>本工具展示证据，不给防封承诺。</b>地区限制和高风险网段会优先提示；连接超时和服务端故障只记为连接问题。自动化官网请求的普通 401 / 403 只表示未确认，不等于你的浏览器被拒绝。</p><p><b>信誉与网络属性分开。</b>Spamhaus DROP、blocklist.de 和可选 AbuseIPDB 用于公开信誉核对。VPN、Tor、公开代理和机房标签只是网络特征，不等于已有滥用行为。</p><p><b>服务出口可能不同。</b>Cloudflare Trace 可观察 ChatGPT / Claude / Grok 的专属出口。如果它与通用出口不同，通用 IP 的信誉报告不能直接套用到该服务。Gemini 没有同类 Trace，因此按通用出口和官方端点响应评估。</p></div></details>
+      <details><summary><span><svg class="icon"><use href="/icons.svg#route"/></svg>自动检测与本地历史</span><svg class="icon small"><use href="/icons.svg#down"/></svg></summary><div class="method-copy"><p>打开页面会立即检测。可选择每 1 / 5 / 15 / 30 分钟复测；页面处于后台时暂停自动请求，回到页面后可手动刷新。出口和最近 12 次摘要仅写入当前浏览器 localStorage，不上传到其他服务。</p><p>出口变化提醒只比较同一浏览器的观测。多代理、负载均衡、IPv4 / IPv6 和域名分流都可能造成差异。路由追踪、浏览器连通和连接质量测量只在点击后运行。</p></div></details>
+      <details><summary><span><svg class="icon"><use href="/icons.svg#eye"/></svg>查询时会发送哪些数据</span><svg class="icon small"><use href="/icons.svg#down"/></svg></summary><div class="method-copy"><p>本机检测由本地 Python 服务访问 ipwho.is（失败时用 ipapi.co）、ipify、Cloudflare Trace、四家 AI 官方网页 / API / 状态页，以及 IP 档案数据源。公网 IP 会发给 IPQuery、proxycheck.io、RIPEstat 和已配置的 AbuseIPDB；公开清单位于服务端内存中匹配。</p><p>可选 API Key 仅从服务端环境变量读取，用于对应官方模型目录的 GET 请求，不接受网页输入、不返回前端、不写入导出文件。跨域重定向不会继续携带 API 鉴权头。</p><p>实时接口仅监听本机回环控制台。部署到 VPS 时仍可使用指定 IP、原平台接口和线路功能，但不会向远程访客开放服务器实时出口接口。</p></div></details>
+    </div></section>
+  </main>
+  <footer class="wrap"><span class="footer-brand"><img src="/favicon.svg" width="22" height="22" alt="">IP Atlas Live</span><span>本机出口与 AI 服务技术状态</span><a href="#monitor">回到实时状态 ↑</a></footer>
+  <noscript><p>请启用 JavaScript 使用检测台。</p></noscript>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f2f">
+  <meta name="description" content="每位访客直接在浏览器中检测自己的公网出口 IP、ASN、网络属性，以及 ChatGPT、Claude、Gemini、Grok 的服务出口与可达状态。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ipwho.is https://ipapi.co https://api64.ipify.org https://api6.ipify.org https://api.ipify.org https://api.ipquery.io https://stat.ripe.net https://chatgpt.com https://claude.ai https://aistudio.google.com https://grok.com https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://api.x.ai https://status.openai.com https://status.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>IP Atlas Public · 我的 AI 出口检测</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a href="#monitor" class="skip">跳至实时状态</a>
+  <header class="mast"><div class="wrap mast-inner">
+    <a class="brand" href="#monitor"><img src="./favicon.svg" width="34" height="34" alt=""><span>IP Atlas <em>Public</em></span></a>
+    <nav aria-label="主导航"><a href="#monitor" class="nav-current">实时状态</a><a href="#platforms">AI 服务</a><a href="#ip-details">IP 档案</a><a href="#methods">使用说明</a></nav>
+    <span class="service" id="service"><i></i><span>公共浏览器版</span></span>
+  </div></header>
+  <main class="wrap">
+    <section class="monitor level-unknown" id="monitor" aria-labelledby="overall-title">
+      <div class="monitor-top">
+        <div class="monitor-heading"><span class="eyebrow"><i></i> YOUR BROWSER · YOUR CURRENT EGRESS</span>
+          <div class="overall-line"><span class="overall-icon" id="overall-icon">···</span><h1 id="overall-title">正在识别你的公网出口</h1><span class="chip unknown" id="overall-badge">检测中</span></div>
+          <p id="overall-summary">检测请求直接从你的浏览器发出，不会把其他访客或服务器的 IP 当成你的出口。</p>
+          <a class="primary-action" id="primary-action" href="#guidance" hidden>查看处理步骤 ↓</a>
+        </div>
+        <div class="monitor-actions">
+          <button class="primary" id="live-refresh" type="button"><svg class="icon"><use href="./icons.svg#pulse"/></svg><span>立即检测</span></button>
+          <label class="auto-control">自动检测<select id="auto-interval"><option value="0">关闭</option><option value="5" selected>每 5 分钟</option><option value="15">每 15 分钟</option><option value="30">每 30 分钟</option></select></label>
+          <button class="export-button" id="export" type="button" disabled>导出 JSON</button><span id="next-refresh" class="next-refresh">首次检测中</span>
+        </div>
+      </div>
+      <div class="live-metrics">
+        <div><span>你的公网出口 IP</span><strong class="mono" id="live-ip">识别中…</strong><small id="live-family">由你的浏览器直接观测</small></div>
+        <div><span>出口位置</span><strong id="live-location">—</strong><small id="live-timezone">GeoIP 参考位置</small></div>
+        <div><span>运营商 / ASN</span><strong id="live-org">—</strong><small id="live-network">正在读取网络属性</small></div>
+        <div><span>最近检测</span><strong id="live-updated">—</strong><small>不需要登录或 API Key</small></div>
+      </div>
+      <p class="monitor-progress" id="live-progress" role="status">正在发起浏览器实时检测…</p>
+      <div class="exit-change" id="exit-change" role="status" hidden></div>
+      <p class="monitor-disclaimer">技术连通 ≠ 使用资格 ≠ 防封保证。页面不会登录或操作你的 AI 账号。</p>
+    </section>
+
+    <section class="panel diagnostics live-platforms" id="platforms" aria-labelledby="ai-title">
+      <div class="diagnostic-head"><div><span class="section-tag">你的浏览器实时结果</span><h2 id="ai-title"><svg class="icon"><use href="./icons.svg#globe"/></svg>ChatGPT / Claude / Gemini / Grok</h2><p id="ai-short">服务 Trace 直接读取；官网和 API 按浏览器跨域能力分别标注证据范围。</p></div><div class="diagnostic-actions"><button class="secondary" id="ai-refresh" type="button">重新检测服务</button></div></div>
+      <div class="evidence-grid" id="guidance">
+        <div class="findings-column"><div class="guidance-heading"><h3>发现了什么</h3><span id="notice-count">等待检测</span></div><p class="guidance-intro">优先展示明确问题；跨域不可读和官网复核不等于封禁。</p><div id="live-factors"><p class="fine">等待检测证据。</p></div></div>
+        <div class="actions-column"><div class="guidance-heading"><h3>现在怎么处理</h3><span>按优先级排列</span></div><p class="guidance-intro">能正常打开官网时，无需因为自动化探测限制而更换 IP。</p><ol id="live-recommendations"><li>等待首次检测完成。</li></ol></div>
+      </div>
+      <div class="ai-grid" id="ai-cards" aria-live="polite"></div>
+      <p class="diag-note">“收到跨站响应”只表示浏览器收到了不透明响应，无法读取 HTTP 状态或内容。请通过卡片里的官网链接完成最终登录与对话核实。</p>
+    </section>
+
+    <section id="ip-details" aria-labelledby="ip-heading">
+      <div class="section-head"><div><span class="section-tag">PUBLIC IP PROFILE</span><h2 id="ip-heading">你的出口 IP 档案</h2><p id="report-meta">等待出口识别</p></div></div>
+      <div class="summary-grid">
+        <article class="summary-card"><div class="card-kicker"><span class="icon-box mint"><svg class="icon"><use href="./icons.svg#globe"/></svg></span><h3>地址身份</h3></div><div class="summary-line"><strong class="summary-ip mono" id="identity">—</strong><span class="chip family" id="ip-family">—</span></div><p class="summary-note" id="identity-note">等待网络归属</p></article>
+        <article class="summary-card"><div class="card-kicker"><span class="icon-box blue"><svg class="icon"><use href="./icons.svg#shield"/></svg></span><h3>网络属性</h3></div><div class="grade-line"><strong id="network-grade">读取中</strong></div><p class="summary-note" id="network-note">IPQuery 代理、VPN、Tor、机房标记</p></article>
+        <article class="summary-card"><div class="card-kicker"><span class="icon-box sand"><svg class="icon"><use href="./icons.svg#pin"/></svg></span><h3>BGP / 注册核对</h3></div><div class="summary-line"><strong id="geo-match">读取中</strong></div><p class="summary-note" id="geo-note">RIPEstat 公开路由与 RIR 登记</p></article>
+      </div>
+      <div class="detail-grid">
+        <section class="panel"><div class="panel-head"><h3><svg class="icon"><use href="./icons.svg#network"/></svg>网络档案</h3></div><dl class="key-values" id="network-facts"><div><dt>状态</dt><dd>等待检测</dd></div></dl></section>
+        <section class="panel"><div class="panel-head"><h3><svg class="icon"><use href="./icons.svg#database"/></svg>数据源与证据范围</h3></div><div id="source-rows"><p class="fine">公共版不会下载大型公开滥用清单。</p></div></section>
+      </div>
+      <details class="history-details"><summary>最近检测记录（仅保存在你的浏览器）<svg class="icon small"><use href="./icons.svg#down"/></svg></summary><div id="live-history"></div><button type="button" class="text-button" id="clear-history">清除本机历史</button></details>
+    </section>
+
+    <section id="methods" aria-labelledby="methods-heading"><div class="section-head"><div><h2 id="methods-heading">公共版说明与隐私</h2></div></div><div class="panel methods-panel">
+      <details open><summary><span><svg class="icon"><use href="./icons.svg#shield"/></svg>这个版本能准确检测什么</span><svg class="icon small"><use href="./icons.svg#down"/></svg></summary><div class="method-copy"><p><b>访客自己的出口：</b>ipwho.is（备用 ipapi.co）、IPQuery 和 Cloudflare Trace 请求均由你的浏览器直接发送。ChatGPT、Claude、Grok 的服务 Trace 可以读取实际服务出口 IP、国家代码和节点。</p><p><b>官网与 API：</b>官网首页通常不允许跨域读取内容，因此只做 `no-cors` 连通观测。OpenAI、Gemini、xAI API 可读取匿名 HTTP 状态；Claude API 按浏览器实际跨域能力降级。任何匿名结果都不验证账号。</p><p><b>不包含：</b>三网 traceroute、服务端 API Key、大型 Spamhaus / blocklist.de 清单和系统代理读取。这些保留在项目附带的本地 Python 完整版中。</p></div></details>
+      <details><summary><span><svg class="icon"><use href="./icons.svg#eye"/></svg>数据发送与本地记录</span><svg class="icon small"><use href="./icons.svg#down"/></svg></summary><div class="method-copy"><p>本站没有应用服务器或数据库。GitHub 仅提供静态文件。你的公网 IP 会由浏览器直接发送给 ipwho.is / ipapi.co、IPQuery、RIPEstat 和相应 Cloudflare Trace 端点；AI 官网 / API 探测也会直接连接对应平台。</p><p>出口变化和最近 12 次摘要只写入当前浏览器 localStorage。页面不接收、不存储 API Key，也不读取 Cookie。各第三方服务有自己的日志与隐私政策。</p></div></details>
+      <details><summary><span><svg class="icon"><use href="./icons.svg#book"/></svg>为什么仍建议打开官网</span><svg class="icon small"><use href="./icons.svg#down"/></svg></summary><div class="method-copy"><p>IP 地区、公开网络属性和技术连通只是使用环境的一部分。实际所在地、账号资格、组织、支付方式和使用行为仍需符合平台条款。工具不能预测或保证账号不会被限制。</p></div></details>
+    </div></section>
+  </main>
+  <footer class="wrap"><span class="footer-brand"><img src="./favicon.svg" width="22" height="22" alt="">IP Atlas Public</span><span>静态托管 · 每位访客检测自己的出口</span><a href="#monitor">回到实时状态 ↑</a></footer>
+  <noscript><p>请启用 JavaScript 后使用公共检测页面。</p></noscript>
+</body>
+</html>

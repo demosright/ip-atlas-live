@@ -1,0 +1,36 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8137:8137"
+    environment:
+      PROXYCHECK_KEY: ${PROXYCHECK_KEY:-}
+      ABUSEIPDB_KEY: ${ABUSEIPDB_KEY:-}
+      IPATLAS_OPENAI_KEY: ${IPATLAS_OPENAI_KEY:-}
+      IPATLAS_ANTHROPIC_KEY: ${IPATLAS_ANTHROPIC_KEY:-}
+      IPATLAS_GEMINI_KEY: ${IPATLAS_GEMINI_KEY:-}
+      IPATLAS_XAI_KEY: ${IPATLAS_XAI_KEY:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["public"]
+    depends_on:
+      - app
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data: {}
+  caddy_config: {}

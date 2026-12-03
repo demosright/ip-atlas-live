@@ -1,0 +1,10 @@
+*
+!requirements.txt
+!server.py
+!ipatlas/
+!ipatlas/*.py
+!ipatlas/regions.json
+!web/
+!web/*
+**/__pycache__/
+**/*.pyc
