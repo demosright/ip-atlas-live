@@ -11,6 +11,9 @@
 
 ## 本地完整版与 GitHub Pages 公共版
 
+**公共版在线地址：<https://demosright.github.io/ip-atlas-live/>**  
+**源代码仓库：<https://github.com/demosright/ip-atlas-live>**
+
 | 能力 | 本地 Python 完整版 | `docs/` 公共静态版 |
 | --- | --- | --- |
 | 检测对象 | 运行本地服务的电脑 | 每位访客自己的浏览器和公网出口 |
